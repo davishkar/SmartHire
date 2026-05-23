@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}All Applications (Admin){% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-extrabold text-gray-900">All Applications</h1>
+        <a href="{{ url_for('reports.all_applications') }}"
+            class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow transition">
+            ⬇ Export CSV
+        </a>
+    </div>
+    <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-100">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Applicant</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Job</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Company</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Status</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Applied</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for app in apps %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-5 py-3">
+                        <p class="text-sm font-semibold text-gray-800">{{ app.seeker.full_name }}</p>
+                        <p class="text-xs text-gray-400">{{ app.seeker.user.email }}</p>
+                    </td>
+                    <td class="px-5 py-3 text-sm text-gray-600">{{ app.job.title }}</td>
+                    <td class="px-5 py-3 text-sm text-gray-500">{{ app.job.employer.company_name }}</td>
+                    <td class="px-5 py-3">
+                        <span class="tag
+              {% if app.status == 'accepted' %}bg-green-100 text-green-700
+              {% elif app.status == 'rejected' %}bg-red-100 text-red-700
+              {% elif app.status == 'reviewed' %}bg-blue-100 text-blue-700
+              {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                            {{ app.status|capitalize }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-3 text-xs text-gray-400">{{ app.applied_at.strftime('%b %d, %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

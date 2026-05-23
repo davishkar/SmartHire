@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}403 – Forbidden{% endblock %}
+{% block content %}
+<div class="min-h-[60vh] flex flex-col items-center justify-center text-center px-4 py-20">
+    <div class="text-8xl font-extrabold text-red-200 dark:text-red-900 mb-4">403</div>
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Access Denied</h1>
+    <p class="text-gray-500 dark:text-gray-400 mb-8 max-w-md">
+        You don't have permission to view this page. Please make sure you're logged in with the correct account.
+    </p>
+    <div class="flex gap-3">
+        <a href="{{ url_for('main.index') }}" class="btn-primary text-white font-semibold px-6 py-3 rounded-xl shadow">
+            <i class="bi bi-house-door-fill me-2"></i>Go Home
+        </a>
+        <a href="{{ url_for('auth.login') }}"
+            class="border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 font-semibold px-6 py-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+        </a>
+    </div>
+</div>
+{% endblock %}

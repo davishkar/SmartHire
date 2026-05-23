@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+    <h1 class="text-2xl font-extrabold text-gray-900 mb-6">Manage Categories</h1>
+
+    <!-- Add category形 -->
+    <div class="bg-white rounded-2xl shadow border border-gray-100 p-6 mb-6">
+        <h2 class="font-bold text-gray-700 mb-4">Add New Category</h2>
+        <form method="POST" action="{{ url_for('admin.categories') }}" class="flex gap-3">
+            <input type="text" name="name" required placeholder="e.g. Data Science"
+                class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            <button type="submit" class="btn-primary text-white font-semibold px-6 py-2.5 rounded-xl">Add</button>
+        </form>
+    </div>
+
+    <!-- Category list -->
+    <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100">
+            <h2 class="font-bold text-gray-800">All Categories <span class="text-gray-400 font-normal">({{
+                    categories|length }})</span></h2>
+        </div>
+        {% if categories %}
+        <div class="divide-y divide-gray-50">
+            {% for cat in categories %}
+            <div class="px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-sm">📂</span>
+                    <span class="font-medium text-gray-800">{{ cat.name }}</span>
+                </div>
+                <span class="text-xs text-gray-400">{{ cat.jobs|length }} job{{ 's' if cat.jobs|length != 1 else ''
+                    }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12 text-gray-400 text-sm">No categories yet. Add one above!</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

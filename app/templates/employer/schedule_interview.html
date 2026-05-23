@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Schedule Interview – {{ application.seeker.full_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 py-10">
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="gradient-bg p-6">
+            <h1 class="text-white font-bold text-xl">
+                <i class="bi bi-calendar-event-fill me-2"></i>Schedule Interview
+            </h1>
+            <p class="text-blue-100 text-sm">{{ application.seeker.full_name }} · {{ application.job.title }}</p>
+        </div>
+        <form method="POST" class="p-6 space-y-5">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    <i class="bi bi-clock me-1"></i>Date & Time *
+                </label>
+                <input type="datetime-local" name="scheduled_at" required
+                    value="{{ application.interview.scheduled_at.strftime('%Y-%m-%dT%H:%M') if application.interview else '' }}"
+                    class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    <i class="bi bi-laptop me-1"></i>Interview Format
+                </label>
+                <select name="format"
+                    class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                    {% for f in ['Online','Onsite','Phone'] %}
+                    <option value="{{ f }}" {% if application.interview and application.interview.format==f %}selected{%
+                        endif %}>{{ f }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    <i class="bi bi-geo-alt me-1"></i>Meet Link or Address
+                </label>
+                <input type="text" name="link_or_location"
+                    value="{{ application.interview.link_or_location if application.interview else '' }}"
+                    placeholder="https://meet.google.com/... or Office address"
+                    class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    <i class="bi bi-pencil-square me-1"></i>Notes
+                </label>
+                <textarea name="notes" rows="3" placeholder="Topics to cover, bring resume, etc."
+                    class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 resize-none">{{ application.interview.notes if application.interview else '' }}</textarea>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 btn-primary text-white font-bold py-3 rounded-xl shadow">
+                    <i class="bi bi-check2-circle me-1"></i>
+                    {% if application.interview %}Update Interview{% else %}Schedule Interview{% endif %}
+                </button>
+                <a href="{{ url_for('employer.applicants', job_id=application.job_id) }}"
+                    class="flex-1 text-center border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 font-semibold py-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                    <i class="bi bi-x-circle me-1"></i>Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

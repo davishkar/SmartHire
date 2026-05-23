@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- ── HERO ─────────────────────────────────────────────────────────────── -->
+<section class="gradient-bg py-24 px-4 relative overflow-hidden">
+    <!-- Decorative circles -->
+    <div class="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4"></div>
+    <div class="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/4"></div>
+
+    <div class="max-w-5xl mx-auto text-center relative z-10">
+        <span
+            class="inline-block bg-white/20 text-white text-sm font-semibold px-4 py-1.5 rounded-full mb-5 tracking-wide">
+            <i class="bi bi-rocket-takeoff-fill me-1"></i> {{ total_jobs }}+ Open Positions Available
+        </span>
+        <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight mb-5">
+            Find Your <span class="text-brand-200">Dream Job</span><br>or Perfect Candidate
+        </h1>
+        <p class="text-blue-100 text-lg max-w-xl mx-auto mb-10">
+            SmartHire connects ambitious job seekers with leading employers. Start your journey today.
+        </p>
+
+        <!-- Search bar -->
+        <form action="{{ url_for('main.jobs') }}" method="GET"
+            class="bg-white rounded-2xl p-2 flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto shadow-2xl">
+            <input name="q" placeholder="Job title, keyword..."
+                class="flex-1 px-4 py-3 rounded-xl text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            <input name="location" placeholder="Location..."
+                class="flex-1 px-4 py-3 rounded-xl text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            <button type="submit" class="btn-primary text-white font-semibold px-7 py-3 rounded-xl shadow">
+                Search Jobs
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- ── STATS ─────────────────────────────────────────────────────────────── -->
+<section class="max-w-5xl mx-auto px-4 -mt-8 relative z-10">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {% for label, val, icon_class in [
+        ('Open Jobs', total_jobs, 'bi-briefcase-fill text-brand-600'),
+        ('Categories', categories|length, 'bi-grid-fill text-purple-600'),
+        ('Companies', '100+', 'bi-building-fill text-green-600'),
+        ('Hired', '5000+', 'bi-trophy-fill text-yellow-500')
+        ] %}
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-5 text-center card-hover">
+            <div class="text-3xl mb-2"><i class="bi {{ icon_class }}"></i></div>
+            <div class="text-2xl font-bold text-brand-700 dark:text-brand-300">{{ val }}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ── CATEGORIES ────────────────────────────────────────────────────────── -->
+{% if categories %}
+<section class="max-w-6xl mx-auto px-4 mt-14">
+    <h2 class="text-2xl font-bold text-gray-800 mb-5">Browse by Category</h2>
+    <div class="flex flex-wrap gap-3">
+        {% for cat in categories %}
+        <a href="{{ url_for('main.jobs', category=cat.id) }}" class="bg-white border border-brand-100 hover:bg-brand-600 hover:text-white hover:border-brand-600
+              text-brand-700 font-semibold px-5 py-2.5 rounded-full shadow-sm transition text-sm">
+            {{ cat.name }}
+        </a>
+        {% endfor %}
+        <a href="{{ url_for('main.jobs') }}"
+            class="text-brand-600 font-medium text-sm self-center ml-2 hover:underline">
+            View all →
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── FEATURED JOBS ──────────────────────────────────────────────────────── -->
+<section class="max-w-6xl mx-auto px-4 mt-14">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Featured Jobs</h2>
+        <a href="{{ url_for('main.jobs') }}" class="text-brand-600 font-semibold text-sm hover:underline">View all →</a>
+    </div>
+
+    {% if featured_jobs %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for job in featured_jobs %}
+        <a href="{{ url_for('main.job_detail', job_id=job.id) }}"
+            class="bg-white rounded-2xl shadow border border-gray-100 p-5 card-hover block hover:border-brand-300">
+            <div class="flex justify-between items-start mb-3">
+                <div
+                    class="w-11 h-11 rounded-xl bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-lg">
+                    {{ job.employer.company_name[0].upper() }}
+                </div>
+                <span class="tag
+          {% if job.job_type == 'Remote' %}bg-green-100 text-green-700
+          {% elif job.job_type == 'Internship' %}bg-purple-100 text-purple-700
+          {% elif job.job_type == 'Part-time' %}bg-yellow-100 text-yellow-700
+          {% else %}bg-brand-100 text-brand-700{% endif %}">
+                    {{ job.job_type }}
+                </span>
+            </div>
+            <h3 class="font-bold text-gray-800 text-base mb-1 leading-snug">{{ job.title }}</h3>
+            <p class="text-sm text-gray-500 mb-3">{{ job.employer.company_name }}</p>
+            <div class="flex items-center gap-3 text-xs text-gray-400 dark:text-gray-500 mb-4">
+                <span><i class="bi bi-geo-alt-fill me-1"></i>{{ job.location or 'Remote' }}</span>
+                {% if job.salary %}<span><i class="bi bi-currency-dollar"></i>{{ job.salary }}</span>{% endif %}
+            </div>
+            <div class="flex gap-1.5 flex-wrap">
+                {% for cat in job.categories[:2] %}
+                <span class="bg-gray-100 text-gray-600 text-xs px-2.5 py-1 rounded-full">{{ cat.name }}</span>
+                {% endfor %}
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
+                <span>{{ job.applicant_count }} applicant{{ 's' if job.applicant_count != 1 else '' }}</span>
+                <span>{{ job.created_at.strftime('%b %d') }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-16 text-gray-400 dark:text-gray-600">
+        <div class="text-5xl mb-3"><i class="bi bi-clipboard2-x"></i></div>
+        <p class="font-medium">No jobs posted yet. Check back soon!</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- ── ACTIVITY FEED ──────────────────────────────────────────────────── -->
+{% if recent_activities %}
+<section class="max-w-6xl mx-auto px-4 mt-14">
+    <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-5"><i class="bi bi-broadcast me-2"></i>Live Activity
+        Feed</h2>
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700 divide-y divide-gray-50 dark:divide-gray-700">
+        {% for act in recent_activities %}
+        <div class="px-5 py-3.5 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-sm
+        {% if act.action_type == 'applied' %}bg-blue-100 text-blue-700
+        {% elif act.action_type == 'posted_job' %}bg-green-100 text-green-700
+        {% elif act.action_type == 'connected' %}bg-purple-100 text-purple-700
+        {% elif act.action_type == 'followed' %}bg-yellow-100 text-yellow-700
+        {% elif act.action_type == 'endorsed' %}bg-pink-100 text-pink-700
+        {% else %}bg-gray-100 text-gray-500{% endif %}">
+                {% if act.action_type == 'applied' %}<i class="bi bi-file-earmark-text-fill"></i>
+                {% elif act.action_type == 'posted_job' %}<i class="bi bi-briefcase-fill"></i>
+                {% elif act.action_type == 'connected' %}<i class="bi bi-person-check-fill"></i>
+                {% elif act.action_type == 'followed' %}<i class="bi bi-bookmark-star-fill"></i>
+                {% elif act.action_type == 'endorsed' %}<i class="bi bi-hand-thumbs-up-fill"></i>
+                {% else %}<i class="bi bi-megaphone-fill"></i>{% endif %}
+            </div>
+            <p class="text-sm text-gray-700 flex-1">
+                {% if act.target_url %}
+                <a href="{{ act.target_url }}" class="hover:underline text-brand-700 font-medium">{{ act.description
+                    }}</a>
+                {% else %}
+                {{ act.description }}
+                {% endif %}
+            </p>
+            <span class="text-xs text-gray-400 shrink-0">{{ act.created_at.strftime('%b %d') }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ── CTA ───────────────────────────────────────────────────────────────── -->
+<section class="max-w-5xl mx-auto px-4 my-16">
+    <div class="gradient-bg rounded-3xl p-10 text-center text-white shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-gradient-to-br from-white to-transparent"></div>
+        <div class="relative z-10">
+            <h2 class="text-3xl font-bold mb-3">Ready to get started?</h2>
+            <p class="text-blue-100 mb-7 max-w-md mx-auto">Join thousands of professionals using SmartHire to advance
+                their careers.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ url_for('auth.register') }}"
+                    class="bg-white text-brand-700 font-bold px-8 py-3 rounded-full hover:bg-blue-50 transition shadow">
+                    Find a Job
+                </a>
+                <a href="{{ url_for('auth.register') }}"
+                    class="border-2 border-white text-white font-bold px-8 py-3 rounded-full hover:bg-white/10 transition">
+                    Post a Job
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

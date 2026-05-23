@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-6">
+
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-60 shrink-0">
+            <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+                <div class="gradient-bg p-5 text-center">
+                    <div
+                        class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-white text-xl font-bold mx-auto mb-2">
+                        A</div>
+                    <p class="text-white font-bold text-sm">Administrator</p>
+                    <p class="text-blue-200 text-xs">{{ current_user.email }}</p>
+                    <span class="inline-block mt-2 bg-white/20 text-white text-xs px-3 py-1 rounded-full">Admin</span>
+                </div>
+                <nav class="py-3 px-2 space-y-0.5">
+                    <a href="{{ url_for('admin.dashboard') }}"
+                        class="sidebar-link active flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-700">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('admin.users') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="bi bi-people-fill"></i> Users
+                    </a>
+                    <a href="{{ url_for('admin.jobs') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="bi bi-briefcase-fill"></i> Jobs
+                    </a>
+                    <a href="{{ url_for('admin.applications') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="bi bi-file-earmark-text-fill"></i> Applications
+                    </a>
+                    <a href="{{ url_for('admin.categories') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="bi bi-grid-fill"></i> Categories
+                    </a>
+                    <hr class="my-2 border-gray-100">
+                    <p class="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">CSV Reports</p>
+                    <a href="{{ url_for('reports.all_applications') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-green-600">
+                        <i class="bi bi-download"></i> Applications
+                    </a>
+                    <a href="{{ url_for('reports.all_jobs') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-green-600">
+                        <i class="bi bi-download"></i> Jobs Report
+                    </a>
+                    <a href="{{ url_for('reports.all_users') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-green-600">
+                        <i class="bi bi-download"></i> Users Report
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="flex-1 space-y-5">
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4">
+                {% for label, val, icon_class, color in [
+                ('Total Users', total_users, 'bi-person-fill', 'brand'),
+                ('Job Seekers', total_seekers, 'bi-person-check-fill', 'purple'),
+                ('Employers', total_employers,'bi-building-fill', 'indigo'),
+                ('Total Jobs', total_jobs, 'bi-briefcase-fill', 'blue'),
+                ('Open Jobs', open_jobs, 'bi-door-open-fill', 'green'),
+                ('Applications', total_apps, 'bi-file-earmark-text-fill', 'yellow')
+                ] %}
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700 p-5 card-hover">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl text-{{ color }}-600"><i class="bi {{ icon_class }}"></i></span>
+                        <span
+                            class="text-xs font-semibold text-{{ color }}-600 bg-{{ color }}-50 dark:bg-{{ color }}-900/30 px-2 py-0.5 rounded-full">Live</span>
+                    </div>
+                    <div class="text-2xl font-extrabold text-gray-800 dark:text-white">{{ val }}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ label }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Recent Applications -->
+            <div class="bg-white rounded-2xl shadow border border-gray-100">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                    <h2 class="font-bold text-gray-800">Recent Applications</h2>
+                    <a href="{{ url_for('reports.all_applications') }}"
+                        class="bg-green-100 hover:bg-green-200 text-green-700 text-xs font-semibold px-4 py-1.5 rounded-xl transition">
+                        <i class="bi bi-download me-1"></i>Export CSV
+                    </a>
+                </div>
+                {% if recent_apps %}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-50">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Applicant</th>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Job</th>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Status</th>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            {% for app in recent_apps %}
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-5 py-3 text-sm font-medium text-gray-700">{{ app.seeker.full_name }}</td>
+                                <td class="px-5 py-3 text-sm text-gray-500">{{ app.job.title }}</td>
+                                <td class="px-5 py-3">
+                                    <span class="tag
+                    {% if app.status == 'accepted' %}bg-green-100 text-green-700
+                    {% elif app.status == 'rejected' %}bg-red-100 text-red-700
+                    {% elif app.status == 'reviewed' %}bg-blue-100 text-blue-700
+                    {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                                        {{ app.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3 text-xs text-gray-400">{{ app.applied_at.strftime('%b %d, %Y') }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-10 text-gray-400 text-sm">No applications yet.</div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Jobs -->
+            <div class="bg-white rounded-2xl shadow border border-gray-100">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                    <h2 class="font-bold text-gray-800">Recent Job Postings</h2>
+                    <a href="{{ url_for('reports.all_jobs') }}"
+                        class="bg-green-100 hover:bg-green-200 text-green-700 text-xs font-semibold px-4 py-1.5 rounded-xl transition">
+                        <i class="bi bi-download me-1"></i>Export CSV
+                    </a>
+                </div>
+                {% if recent_jobs %}
+                <div class="divide-y divide-gray-50">
+                    {% for job in recent_jobs %}
+                    <div class="px-6 py-4 flex items-center gap-4">
+                        <div
+                            class="w-9 h-9 rounded-xl bg-brand-100 flex items-center justify-center text-brand-700 font-bold shrink-0">
+                            {{ job.employer.company_name[0].upper() }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-sm text-gray-800 truncate">{{ job.title }}</p>
+                            <p class="text-xs text-gray-400">{{ job.employer.company_name }} • {{ job.location or
+                                'Remote' }}</p>
+                        </div>
+                        <span
+                            class="tag {% if job.status == 'open' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-600{% endif %}">{{
+                            job.status }}</span>
+                        <span class="text-xs text-gray-400 shrink-0">{{ job.applicant_count }} apps</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-10 text-gray-400 text-sm">No jobs yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

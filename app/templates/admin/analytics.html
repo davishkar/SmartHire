@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block title %}Analytics – Admin{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-6">
+
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-60 shrink-0">
+            <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+                <div class="gradient-bg p-5 text-center">
+                    <div
+                        class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-white text-xl font-bold mx-auto mb-2">
+                        A</div>
+                    <p class="text-white font-bold text-sm">Administrator</p>
+                    <span class="inline-block mt-2 bg-white/20 text-white text-xs px-3 py-1 rounded-full">Admin</span>
+                </div>
+                <nav class="py-3 px-2 space-y-0.5">
+                    <a href="{{ url_for('admin.dashboard') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">📊
+                        Dashboard</a>
+                    <a href="{{ url_for('admin.users') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">👥
+                        Users</a>
+                    <a href="{{ url_for('admin.jobs') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">💼
+                        Jobs</a>
+                    <a href="{{ url_for('admin.applications') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">📋
+                        Applications</a>
+                    <a href="{{ url_for('admin.categories') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600">📂
+                        Categories</a>
+                    <a href="{{ url_for('admin.analytics') }}"
+                        class="sidebar-link active flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-700">📈
+                        Analytics</a>
+                    <hr class="my-2 border-gray-100">
+                    <a href="{{ url_for('reports.all_applications') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-green-600">⬇
+                        CSV Reports</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Charts -->
+        <div class="flex-1 space-y-5">
+            <h1 class="text-2xl font-extrabold text-gray-900">Platform Analytics</h1>
+
+            <!-- Row 1: Line + Doughnut -->
+            <div class="grid md:grid-cols-2 gap-5">
+                <div class="bg-white rounded-2xl shadow border border-gray-100 p-5">
+                    <h2 class="font-bold text-gray-800 mb-4">📈 Monthly New Users & Applications</h2>
+                    <canvas id="lineChart" height="200"></canvas>
+                </div>
+                <div class="bg-white rounded-2xl shadow border border-gray-100 p-5">
+                    <h2 class="font-bold text-gray-800 mb-4">📂 Jobs per Category</h2>
+                    <canvas id="doughnutChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Row 2: Bar (top companies) -->
+            <div class="bg-white rounded-2xl shadow border border-gray-100 p-5">
+                <h2 class="font-bold text-gray-800 mb-4">🏢 Top Companies by Applicants</h2>
+                <canvas id="barChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
+
+    fetch('{{ url_for("admin.analytics_data") }}')
+        .then(r => r.json())
+        .then(data => {
+
+            // Line chart: Users + Applications over months
+            new Chart(document.getElementById('lineChart'), {
+                type: 'line',
+                data: {
+                    labels: data.months,
+                    datasets: [
+                        {
+                            label: 'New Users',
+                            data: data.users,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59,130,246,0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 5,
+                        },
+                        {
+                            label: 'Applications',
+                            data: data.apps,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16,185,129,0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 5,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+
+            // Doughnut: Jobs per category
+            new Chart(document.getElementById('doughnutChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.categories.labels,
+                    datasets: [{
+                        data: data.categories.data,
+                        backgroundColor: COLORS,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'right', labels: { font: { size: 11 } } }
+                    }
+                }
+            });
+
+            // Bar: Top companies
+            new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.top_companies.labels,
+                    datasets: [{
+                        label: 'Total Applicants',
+                        data: data.top_companies.data,
+                        backgroundColor: COLORS,
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+
+        });
+</script>
+{% endblock %}

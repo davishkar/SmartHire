@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-extrabold text-gray-900">All Users</h1>
+        <a href="{{ url_for('reports.all_users') }}"
+            class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow transition">
+            ⬇ Export CSV
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-100">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase">#</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase">Email</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase">Role</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase">Name / Company</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase">Registered</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for u in users %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-3 text-sm text-gray-400">{{ u.id }}</td>
+                    <td class="px-6 py-3 text-sm font-medium text-gray-800">{{ u.email }}</td>
+                    <td class="px-6 py-3">
+                        <span class="tag
+              {% if u.role == 'admin' %}bg-purple-100 text-purple-700
+              {% elif u.role == 'employer' %}bg-blue-100 text-blue-700
+              {% else %}bg-green-100 text-green-700{% endif %}">
+                            {{ u.role|capitalize }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-3 text-sm text-gray-600">
+                        {% if u.seeker_profile %}
+                        {% if u.seeker_profile.username %}
+                        <a href="{{ url_for('profile.public_profile', username=u.seeker_profile.username) }}"
+                            class="text-brand-600 hover:underline">{{ u.seeker_profile.full_name }}</a>
+                        {% else %}{{ u.seeker_profile.full_name }}{% endif %}
+                        {% elif u.employer_profile %}
+                        {% if u.employer_profile.company_slug %}
+                        <a href="{{ url_for('company.company_page', slug=u.employer_profile.company_slug) }}"
+                            class="text-brand-600 hover:underline">{{ u.employer_profile.company_name }}</a>
+                        {% else %}{{ u.employer_profile.company_name }}{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="px-6 py-3 text-xs text-gray-400">{{ u.created_at.strftime('%b %d, %Y') }}</td>
+                    <td class="px-6 py-3">
+                        {% if u.is_verified %}<span class="inline-block text-xs text-green-600 font-bold mb-1">✔
+                            Verified</span><br>{% endif %}
+                        {% if u.role != 'admin' %}
+                        <div class="flex gap-1.5">
+                            <form method="POST" action="{{ url_for('admin.toggle_verify_user', user_id=u.id) }}">
+                                <button type="submit"
+                                    class="text-xs {% if u.is_verified %}bg-gray-100 text-gray-500{% else %}bg-blue-100 text-blue-600{% endif %} hover:bg-blue-200 font-semibold px-2.5 py-1.5 rounded-lg transition">
+                                    {% if u.is_verified %}Unverify{% else %}Verify{% endif %}
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin.delete_user', user_id=u.id) }}"
+                                onsubmit="return confirm('Delete this user?')">
+                                <button type="submit"
+                                    class="text-xs bg-red-100 hover:bg-red-200 text-red-600 font-semibold px-2.5 py-1.5 rounded-lg transition">Delete</button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span class="text-xs text-gray-300">Protected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

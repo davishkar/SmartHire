@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}{{ emp.company_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+    <!-- Hero Banner -->
+    <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden mb-5">
+        <div class="gradient-bg h-28"></div>
+        <div class="px-6 pb-6 -mt-12 flex flex-col sm:flex-row gap-4">
+            <div
+                class="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-brand-700 font-extrabold text-3xl">
+                {% if emp.logo_url %}
+                <img src="{{ emp.logo_url }}" class="w-full h-full object-cover rounded-xl"
+                    alt="{{ emp.company_name }}">
+                {% else %}
+                {{ emp.company_name[0].upper() }}
+                {% endif %}
+            </div>
+            <div class="flex-1 pt-10 sm:pt-0 sm:mt-10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-xl font-extrabold text-gray-900 flex items-center gap-2">
+                            {{ emp.company_name }}
+                            {% if emp.is_verified %}<span
+                                class="text-sm bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-bold">✔
+                                Verified</span>{% endif %}
+                        </h1>
+                        {% if emp.industry %}<p class="text-gray-500 text-sm">{{ emp.industry }}</p>{% endif %}
+                        <div class="flex flex-wrap gap-4 text-xs text-gray-400 mt-1">
+                            {% if emp.location %}<span>📍 {{ emp.location }}</span>{% endif %}
+                            {% if emp.total_employees %}<span>👥 {{ emp.total_employees }} employees</span>{% endif %}
+                            <span>👁 {{ emp.follower_count }} follower{{ 's' if emp.follower_count != 1 else ''
+                                }}</span>
+                            <span>💼 {{ jobs|length }} open job{{ 's' if jobs|length != 1 else '' }}</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" action="{{ url_for('company.toggle_follow', slug=emp.company_slug) }}">
+                            <button type="submit"
+                                class="{% if is_following %}bg-gray-200 text-gray-600{% else %}btn-primary text-white{% endif %} text-sm font-semibold px-5 py-2.5 rounded-xl shadow transition">
+                                {% if is_following %}Unfollow{% else %}+ Follow{% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
+                        {% if emp.website %}
+                        <a href="{{ emp.website }}" target="_blank"
+                            class="border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold px-5 py-2.5 rounded-xl transition">🌐
+                            Website</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-5">
+        <!-- About -->
+        {% if emp.company_desc %}
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl shadow border border-gray-100 p-5">
+                <h2 class="font-bold text-gray-800 mb-3">About</h2>
+                <p class="text-sm text-gray-600 leading-relaxed">{{ emp.company_desc }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Open Jobs -->
+        <div class="{{ 'lg:col-span-2' if emp.company_desc else 'lg:col-span-3' }}">
+            <h2 class="font-bold text-gray-800 mb-3">Open Positions</h2>
+            {% if jobs %}
+            <div class="space-y-3">
+                {% for job in jobs %}
+                <a href="{{ url_for('main.job_detail', job_id=job.id) }}"
+                    class="bg-white rounded-2xl shadow border border-gray-100 p-4 flex items-center gap-4 card-hover block hover:border-brand-300">
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-gray-800 text-sm">{{ job.title }}</p>
+                        <div class="flex flex-wrap gap-3 text-xs text-gray-400 mt-1">
+                            <span>📍 {{ job.location or 'Remote' }}</span>
+                            <span>⏱ {{ job.job_type }}</span>
+                            <span class="font-semibold
+                {% if job.work_mode == 'Remote' %}text-green-600
+                {% elif job.work_mode == 'Hybrid' %}text-purple-600
+                {% else %}text-blue-600{% endif %}">
+                                🖥 {{ job.work_mode }}
+                            </span>
+                            {% if job.salary %}<span>💰 {{ job.salary }}</span>{% endif %}
+                            <span>👥 {{ job.applicant_count }} applied</span>
+                        </div>
+                        {% if job.required_skills %}
+                        <div class="flex gap-1.5 mt-2 flex-wrap">
+                            {% for skill in job.get_skills_list()[:4] %}
+                            <span class="bg-gray-100 text-gray-500 text-xs px-2 py-0.5 rounded-full">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <span class="tag bg-brand-100 text-brand-700 shrink-0">Apply →</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-400">
+                <div class="text-4xl mb-2">📭</div>
+                <p class="text-sm">No open positions right now.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-50 to-blue-100 py-12 px-4">
+    <div class="w-full max-w-md">
+        <div class="text-center mb-8">
+            <div class="inline-flex w-16 h-16 rounded-2xl gradient-bg items-center justify-center shadow-lg mb-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-gray-900">Create your account</h1>
+            <p class="text-gray-500 mt-1 text-sm">Join SmartHire as a job seeker or employer</p>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-2xl p-8">
+            <!-- Role tabs -->
+            <div class="flex bg-gray-100 rounded-xl p-1 mb-6">
+                <button type="button" onclick="setRole('seeker')" id="tab-seeker"
+                    class="flex-1 text-sm font-semibold py-2 rounded-lg transition tab-btn active-tab bg-white shadow text-brand-700">
+                    👤 Job Seeker
+                </button>
+                <button type="button" onclick="setRole('employer')" id="tab-employer"
+                    class="flex-1 text-sm font-semibold py-2 rounded-lg transition tab-btn text-gray-500">
+                    🏢 Employer
+                </button>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.register') }}" class="space-y-4">
+                <input type="hidden" name="role" id="role-input" value="seeker" />
+
+                <div id="field-full-name">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Full Name</label>
+                    <input type="text" name="full_name" placeholder="John Doe"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 transition" />
+                </div>
+
+                <div id="field-company" class="hidden">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Company Name</label>
+                    <input type="text" name="company_name" placeholder="Acme Corp"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 transition" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email Address</label>
+                    <input type="email" name="email" required placeholder="you@example.com"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 transition" />
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Password</label>
+                    <input type="password" name="password" required placeholder="••••••••" minlength="6"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 transition" />
+                </div>
+
+                <button type="submit"
+                    class="w-full btn-primary text-white font-bold py-3 rounded-xl shadow-lg tracking-wide mt-2">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="text-center text-sm text-gray-500 mt-6">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}" class="text-brand-600 font-semibold hover:underline">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function setRole(role) {
+        document.getElementById('role-input').value = role;
+        document.getElementById('field-full-name').classList.toggle('hidden', role !== 'seeker');
+        document.getElementById('field-company').classList.toggle('hidden', role !== 'employer');
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('bg-white', 'shadow', 'text-brand-700');
+            btn.classList.add('text-gray-500');
+        });
+        const active = document.getElementById('tab-' + role);
+        active.classList.add('bg-white', 'shadow', 'text-brand-700');
+        active.classList.remove('text-gray-500');
+    }
+</script>
+{% endblock %}

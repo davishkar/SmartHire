@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}My Connections{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10">
+    <h1 class="text-2xl font-extrabold text-gray-900 mb-6">My Network</h1>
+
+    <!-- Pending Requests -->
+    {% if pending_in %}
+    <div class="mb-8">
+        <h2 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+            <span class="bg-yellow-100 text-yellow-700 text-xs font-bold px-2.5 py-1 rounded-full">{{ pending_in|length
+                }}</span>
+            Pending Requests
+        </h2>
+        <div class="space-y-3">
+            {% for conn in pending_in %}
+            <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 flex items-center gap-4">
+                <div
+                    class="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-lg shrink-0">
+                    {{ conn.sender.email[0].upper() }}
+                </div>
+                <div class="flex-1">
+                    <p class="font-semibold text-gray-800">
+                        {% if conn.sender.seeker_profile %}{{ conn.sender.seeker_profile.full_name }}
+                        {% elif conn.sender.employer_profile %}{{ conn.sender.employer_profile.company_name }}
+                        {% else %}{{ conn.sender.email }}{% endif %}
+                    </p>
+                    <p class="text-xs text-gray-400">{{ conn.sender.email }} • Sent {{ conn.created_at.strftime('%b %d')
+                        }}</p>
+                </div>
+                <form method="POST" action="{{ url_for('profile.respond_connection', conn_id=conn.id) }}"
+                    class="flex gap-2">
+                    <button name="action" value="accept"
+                        class="text-xs bg-green-100 hover:bg-green-500 hover:text-white text-green-700 font-semibold px-4 py-2 rounded-xl transition">Accept</button>
+                    <button name="action" value="reject"
+                        class="text-xs bg-red-100 hover:bg-red-500 hover:text-white text-red-600 font-semibold px-4 py-2 rounded-xl transition">Decline</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Accepted Connections -->
+    <div>
+        <h2 class="font-bold text-gray-700 mb-3">
+            <span class="text-brand-700 font-extrabold">{{ accepted|length }}</span> Connection{{ 's' if accepted|length
+            != 1 else '' }}
+        </h2>
+        {% if accepted %}
+        <div class="grid sm:grid-cols-2 gap-4">
+            {% for conn in accepted %}
+            {% set other = conn.receiver if conn.sender_id == current_user.id else conn.sender %}
+            <div class="bg-white rounded-2xl shadow border border-gray-100 p-4 flex items-center gap-3 card-hover">
+                <div
+                    class="w-11 h-11 rounded-xl bg-brand-100 flex items-center justify-center text-brand-700 font-bold shrink-0">
+                    {{ other.email[0].upper() }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-semibold text-gray-800 text-sm">
+                        {% if other.seeker_profile %}{{ other.seeker_profile.full_name }}
+                        {% elif other.employer_profile %}{{ other.employer_profile.company_name }}
+                        {% else %}{{ other.email }}{% endif %}
+                    </p>
+                    <p class="text-xs text-gray-400 truncate">{{ other.role|capitalize }}</p>
+                </div>
+                {% if other.seeker_profile and other.seeker_profile.username %}
+                <a href="{{ url_for('profile.public_profile', username=other.seeker_profile.username) }}"
+                    class="text-xs text-brand-600 font-semibold hover:underline shrink-0">View →</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-14 text-gray-400">
+            <div class="text-5xl mb-3">🤝</div>
+            <p class="font-medium text-sm">No connections yet.</p>
+            <a href="{{ url_for('main.index') }}"
+                class="mt-2 inline-block text-brand-600 hover:underline text-sm">Explore profiles →</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

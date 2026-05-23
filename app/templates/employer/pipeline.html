@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Hiring Pipeline – {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{{ url_for('employer.applicants', job_id=job.id) }}"
+            class="text-gray-400 hover:text-brand-600 text-xl">
+            <i class="bi bi-arrow-left-circle-fill"></i>
+        </a>
+        <div>
+            <h1 class="text-xl font-extrabold text-gray-900 dark:text-white">
+                <i class="bi bi-kanban-fill me-2 text-purple-600"></i>Hiring Pipeline
+            </h1>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">{{ job.title }} · {{ job.employer.company_name }}</p>
+        </div>
+    </div>
+
+    <!-- Kanban Board -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="pipeline-board">
+        {% for col_status, col_apps, col_color, col_icon in [
+        ('pending', pending, 'yellow', 'bi-hourglass-split'),
+        ('reviewed', reviewed, 'blue', 'bi-eye-fill'),
+        ('accepted', accepted, 'green', 'bi-check-circle-fill'),
+        ('rejected', rejected, 'red', 'bi-x-circle-fill'),
+        ] %}
+        <div class="kanban-col bg-gray-100 dark:bg-gray-800 rounded-2xl p-3" data-status="{{ col_status }}"
+            ondragover="event.preventDefault()" ondrop="dropped(event,'{{ col_status }}')">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <span class="font-bold text-sm text-gray-700 dark:text-gray-200">
+                    <i class="bi {{ col_icon }} me-1 text-{{ col_color }}-500"></i>{{ col_status|capitalize }}
+                </span>
+                <span
+                    class="text-xs font-bold bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-300 px-2 py-0.5 rounded-full shadow-sm">{{
+                    col_apps|length }}</span>
+            </div>
+            <div class="space-y-2 min-h-16" id="col-{{ col_status }}">
+                {% for app in col_apps %}
+                <div class="kanban-card bg-white dark:bg-gray-700 rounded-xl shadow-sm border border-gray-100 dark:border-gray-600 p-3 cursor-grab active:cursor-grabbing"
+                    draggable="true" data-app-id="{{ app.id }}" ondragstart="dragging(event)">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <div
+                            class="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-brand-700 dark:text-brand-300 text-xs font-bold shrink-0">
+                            {{ app.seeker.full_name[0].upper() }}
+                        </div>
+                        <p class="font-semibold text-gray-800 dark:text-white text-xs leading-tight">{{
+                            app.seeker.full_name }}</p>
+                    </div>
+                    <p class="text-xs text-gray-400 dark:text-gray-400 truncate">{{ app.seeker.headline or
+                        app.seeker.skills or '—' }}</p>
+                    <div class="mt-2 flex gap-1.5">
+                        <a href="{{ url_for('employer.schedule_interview', app_id=app.id) }}"
+                            class="text-xs bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 font-semibold px-2 py-0.5 rounded-lg hover:bg-purple-200 transition">
+                            <i class="bi bi-calendar-plus me-1"></i>Interview
+                        </a>
+                        <form method="POST" action="{{ url_for('chat.start_conversation', seeker_id=app.seeker.id) }}"
+                            class="inline">
+                            <button type="submit"
+                                class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-semibold px-2 py-0.5 rounded-lg hover:bg-blue-200 transition">
+                                <i class="bi bi-chat-dots-fill me-1"></i>Chat
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <p class="text-center text-xs text-gray-400 dark:text-gray-500 mt-5">
+        <i class="bi bi-arrows-move me-1"></i>Drag cards between columns to update applicant status
+    </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let draggedId = null;
+    function dragging(e) {
+        draggedId = e.target.closest('.kanban-card').dataset.appId;
+        e.dataTransfer.effectAllowed = 'move';
+    }
+    function dropped(e, newStatus) {
+        e.preventDefault();
+        if (!draggedId) return;
+        const card = document.querySelector(`[data-app-id="${draggedId}"]`);
+        if (!card) return;
+        fetch(`/employer/applications/${draggedId}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        }).then(r => r.json()).then(data => {
+            if (data.ok) {
+                document.getElementById(`col-${newStatus}`).appendChild(card);
+                document.querySelectorAll('.kanban-col').forEach(col => {
+                    const cnt = col.querySelector('span:last-child');
+                    cnt.textContent = col.querySelectorAll('.kanban-card').length;
+                });
+            }
+        }).catch(console.error);
+        draggedId = null;
+    }
+</script>
+{% endblock %}

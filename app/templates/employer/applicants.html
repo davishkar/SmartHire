@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Applicants – {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">Applicants</h1>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">{{ job.title }} &mdash; <span
+                    class="font-semibold text-gray-700 dark:text-gray-300">{{ apps|length
+                    }} application{{ 's' if apps|length != 1 else '' }}</span></p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ url_for('employer.pipeline', job_id=job.id) }}"
+                class="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow transition">
+                <i class="bi bi-kanban-fill"></i> Pipeline
+            </a>
+            <a href="{{ url_for('reports.job_applicants', job_id=job.id) }}"
+                class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow transition">
+                <i class="bi bi-download"></i> Export CSV
+            </a>
+        </div>
+    </div>
+
+    {% if apps %}
+    <div class="space-y-4">
+        {% for app in apps %}
+        <div class="bg-white rounded-2xl shadow border border-gray-100 p-5">
+            <div class="flex flex-col sm:flex-row gap-4">
+                <div
+                    class="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-lg shrink-0">
+                    {{ app.seeker.full_name[0].upper() }}
+                </div>
+                <div class="flex-1">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <div>
+                            <p class="font-bold text-gray-800 dark:text-white">{{ app.seeker.full_name }}</p>
+                            <p class="text-xs text-gray-400 dark:text-gray-500">{{ app.seeker.user.email }}
+                                {% if app.seeker.location %} • {{ app.seeker.location }}{% endif %}
+                                {% if app.seeker.phone %} • {{ app.seeker.phone }}{% endif %}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            {% if app.interview %}<span
+                                class="tag bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300"><i
+                                    class="bi bi-calendar-check-fill me-1"></i>Interview</span>{% endif %}
+                            <span class="tag self-start
+                {% if app.status == 'accepted' %}bg-green-100 text-green-700
+                {% elif app.status == 'rejected' %}bg-red-100 text-red-700
+                {% elif app.status == 'reviewed' %}bg-blue-100 text-blue-700
+                {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                                {{ app.status|capitalize }}
+                            </span>
+                        </div>
+                    </div>
+                    {% if app.seeker.skills %}
+                    <div class="flex flex-wrap gap-1.5 mb-3">
+                        {% for skill in app.seeker.skills.split(',')[:5] %}
+                        <span class="bg-gray-100 text-gray-500 text-xs px-2.5 py-1 rounded-full">{{ skill.strip()
+                            }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if app.cover_letter %}
+                    <p class="text-sm text-gray-600 bg-gray-50 rounded-xl p-3 border border-gray-100">
+                        {{ app.cover_letter[:300] }}{% if app.cover_letter|length > 300 %}...{% endif %}
+                    </p>
+                    {% endif %}
+                    <p class="text-xs text-gray-400 mt-3">Applied {{ app.applied_at.strftime('%b %d, %Y at %H:%M') }}
+                    </p>
+                </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 flex gap-2 flex-wrap items-center">
+                <form method="POST" action="{{ url_for('employer.update_application', app_id=app.id) }}"
+                    class="flex gap-2 flex-wrap">
+                    {% for status, color in [('pending','yellow'), ('reviewed','blue'), ('accepted','green'),
+                    ('rejected','red')] %}
+                    <button type="submit" name="status" value="{{ status }}" class="text-xs font-semibold px-4 py-1.5 rounded-lg transition
+                           {% if app.status == status %}
+                             bg-{{ color }}-500 text-white
+                           {% else %}
+                             bg-{{ color }}-100 text-{{ color }}-700 hover:bg-{{ color }}-200
+                           {% endif %}">
+                        {{ status|capitalize }}
+                    </button>
+                    {% endfor %}
+                </form>
+                <!-- Interview & Chat quick-actions -->
+                <a href="{{ url_for('employer.schedule_interview', app_id=app.id) }}"
+                    class="ml-auto text-xs bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 font-semibold px-3 py-1.5 rounded-lg hover:bg-purple-200 transition">
+                    <i class="bi bi-calendar-plus me-1"></i>{% if app.interview %}Edit{% else %}Schedule{% endif %}
+                    Interview</a>
+                <form method="POST" action="{{ url_for('chat.start_conversation', seeker_id=app.seeker.id) }}"
+                    class="inline">
+                    <button type="submit"
+                        class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-semibold px-3 py-1.5 rounded-lg hover:bg-blue-200 transition">
+                        <i class="bi bi-chat-dots-fill me-1"></i>Chat</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-20 text-gray-400">
+        <div class="text-5xl mb-3">👥</div>
+        <p class="font-semibold">No applications yet for this job</p>
+        <a href="{{ url_for('employer.dashboard') }}" class="mt-2 inline-block text-brand-600 hover:underline text-sm">←
+            Back to dashboard</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

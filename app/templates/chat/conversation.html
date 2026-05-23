@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Chat{% endblock %}
+
+{% block head %}
+<style>
+    .msg-scroll {
+        max-height: 480px;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+    }
+
+    .bubble-me {
+        background: linear-gradient(135deg, #3b82f6, #6366f1);
+        color: #fff;
+        border-radius: 18px 18px 4px 18px;
+    }
+
+    .bubble-them {
+        background: #f3f4f6;
+        color: #1f2937;
+        border-radius: 18px 18px 18px 4px;
+    }
+
+    .dark .bubble-them {
+        background: #374151;
+        color: #f9fafb;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700 mb-4 p-4 flex items-center gap-3">
+        <a href="{{ url_for('chat.inbox') }}" class="text-gray-400 hover:text-brand-600 text-xl">
+            <i class="bi bi-arrow-left-circle-fill"></i>
+        </a>
+        <div
+            class="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-brand-700 dark:text-brand-300 font-bold shrink-0">
+            {% if current_user.role == 'seeker' %}{{ conv.employer.company_name[0].upper() }}
+            {% else %}{{ conv.seeker.full_name[0].upper() }}{% endif %}
+        </div>
+        <div>
+            <p class="font-bold text-gray-800 dark:text-white text-sm">
+                {% if current_user.role == 'seeker' %}{{ conv.employer.company_name }}
+                {% else %}{{ conv.seeker.full_name }}{% endif %}
+            </p>
+            <p class="text-xs text-gray-400">
+                {% if current_user.role == 'seeker' %}{{ conv.employer.industry or 'Employer' }}
+                {% else %}Job Seeker{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700">
+        <div id="msg-box" class="msg-scroll p-5 space-y-3">
+            {% if messages %}
+            {% for msg in messages %}
+            {% set is_me = (msg.sender_id == current_user.id) %}
+            <div class="flex {{ 'justify-end' if is_me else 'justify-start' }}">
+                <div
+                    class="max-w-xs lg:max-w-md px-4 py-2.5 text-sm {{ 'bubble-me' if is_me else 'bubble-them' }} shadow-sm">
+                    {{ msg.body }}
+                    <div class="text-xs mt-1 {{ 'text-blue-200' if is_me else 'text-gray-400' }}">
+                        {{ msg.sent_at.strftime('%I:%M %p') }}
+                        {% if is_me and msg.is_read %} <i class="bi bi-check2-all"></i>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center text-gray-400 text-sm py-8">
+                <i class="bi bi-hand-wave text-4xl mb-2 block"></i>
+                <p>Say hello! Start the conversation.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Send box -->
+        <div class="border-t border-gray-100 dark:border-gray-700 p-4">
+            <form method="POST" action="{{ url_for('chat.send_message', conv_id=conv.id) }}" class="flex gap-3">
+                <input type="text" name="body" id="chat-input" placeholder="Type a message…" required autocomplete="off"
+                    class="flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+                <button type="submit" class="btn-primary text-white font-bold px-5 py-3 rounded-xl shadow shrink-0">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const box = document.getElementById('msg-box');
+    if (box) box.scrollTop = box.scrollHeight;
+    document.getElementById('chat-input')?.focus();
+</script>
+{% endblock %}

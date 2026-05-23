@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Employer Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-6">
+
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-60 shrink-0">
+            <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+                <div class="gradient-bg p-5 text-center">
+                    <div
+                        class="w-16 h-16 rounded-xl bg-white/20 flex items-center justify-center text-white text-2xl font-bold mx-auto mb-2">
+                        {{ emp.company_name[0].upper() }}
+                    </div>
+                    <p class="text-white font-bold text-sm">{{ emp.company_name }}</p>
+                    <p class="text-blue-200 text-xs mt-0.5">{{ current_user.email }}</p>
+                    <span
+                        class="inline-block mt-2 bg-white/20 text-white text-xs px-3 py-1 rounded-full">Employer</span>
+                </div>
+                <nav class="py-3 px-2 space-y-0.5">
+                    <a href="{{ url_for('employer.dashboard') }}"
+                        class="sidebar-link active flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-700">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('employer.post_job') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300">
+                        <i class="bi bi-plus-circle-fill"></i> Post a Job
+                    </a>
+                    <a href="{{ url_for('chat.inbox') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300">
+                        <i class="bi bi-chat-dots-fill"></i> Messages
+                    </a>
+                    <a href="{{ url_for('employer.profile') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300">
+                        <i class="bi bi-building-fill"></i> Company Profile
+                    </a>
+                    <a href="{{ url_for('reports.all_applications') }}"
+                        class="sidebar-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300">
+                        <i class="bi bi-download"></i> Export CSV
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="flex-1 space-y-5">
+            <!-- Stats -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {% for label, val, icon_class, color in [
+                ('Total Jobs', jobs|length, 'bi-briefcase-fill', 'brand'),
+                ('Open Jobs', open_jobs, 'bi-door-open-fill', 'green'),
+                ('Total Applicants',total_apps, 'bi-people-fill', 'purple')
+                ] %}
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700 p-5 text-center card-hover">
+                    <div class="text-3xl mb-1 text-{{ color }}-600"><i class="bi {{ icon_class }}"></i></div>
+                    <div class="text-2xl font-extrabold text-brand-700 dark:text-brand-300">{{ val }}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ label }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Jobs table -->
+            <div class="bg-white rounded-2xl shadow border border-gray-100">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                    <h2 class="font-bold text-gray-800">Your Job Postings</h2>
+                    <a href="{{ url_for('employer.post_job') }}"
+                        class="btn-primary text-white text-sm font-semibold px-5 py-2 rounded-xl">+ Post Job</a>
+                </div>
+                {% if jobs %}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-100">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">Job Title</th>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">Type</th>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">Applicants
+                                </th>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">Status</th>
+                                <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            {% for job in jobs %}
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-5 py-4">
+                                    <p class="font-semibold text-gray-800 text-sm">{{ job.title }}</p>
+                                    <p class="text-xs text-gray-400">{{ job.location or 'Remote' }} • {{
+                                        job.created_at.strftime('%b %d') }}</p>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <span class="tag bg-brand-100 text-brand-700">{{ job.job_type }}</span>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <span class="font-bold text-gray-700">{{ job.applicant_count }}</span>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <span
+                                        class="tag {% if job.status == 'open' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-600{% endif %}">
+                                        {{ job.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-4 flex gap-2">
+                                    <a href="{{ url_for('employer.applicants', job_id=job.id) }}"
+                                        class="text-xs bg-brand-100 hover:bg-brand-200 text-brand-700 font-semibold px-3 py-1.5 rounded-lg transition">View</a>
+                                    <form method="POST" action="{{ url_for('employer.toggle_job', job_id=job.id) }}">
+                                        <button type="submit"
+                                            class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold px-3 py-1.5 rounded-lg transition">
+                                            {{ 'Close' if job.status == 'open' else 'Reopen' }}
+                                        </button>
+                                    </form>
+                                    <a href="{{ url_for('reports.job_applicants', job_id=job.id) }}"
+                                        class="text-xs bg-green-100 hover:bg-green-200 text-green-700 font-semibold px-3 py-1.5 rounded-lg transition">CSV</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-16 text-gray-400 dark:text-gray-600">
+                    <div class="text-5xl mb-3"><i class="bi bi-briefcase"></i></div>
+                    <p class="font-medium text-sm">No jobs posted yet</p>
+                    <a href="{{ url_for('employer.post_job') }}"
+                        class="mt-2 inline-block text-brand-600 font-semibold text-sm hover:underline">Post your first
+                        job <i class="bi bi-arrow-right"></i></a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

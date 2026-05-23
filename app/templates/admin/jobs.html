@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}All Jobs (Admin){% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-extrabold text-gray-900">All Job Postings</h1>
+        <a href="{{ url_for('reports.all_jobs') }}"
+            class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow transition">
+            ⬇ Export CSV
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-100">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Job Title</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Company</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Type</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Salary</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Applicants</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Status</th>
+                    <th class="px-5 py-3 text-left text-xs font-bold text-gray-400 uppercase">Posted</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for job in jobs %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-5 py-3">
+                        <a href="{{ url_for('main.job_detail', job_id=job.id) }}"
+                            class="font-semibold text-brand-700 hover:underline text-sm">{{ job.title }}</a>
+                    </td>
+                    <td class="px-5 py-3 text-sm text-gray-600">{{ job.employer.company_name }}</td>
+                    <td class="px-5 py-3"><span class="tag bg-brand-100 text-brand-700">{{ job.job_type }}</span></td>
+                    <td class="px-5 py-3 text-sm text-gray-500">{{ job.salary or '—' }}</td>
+                    <td class="px-5 py-3 text-sm font-bold text-gray-700">{{ job.applicant_count }}</td>
+                    <td class="px-5 py-3">
+                        <span
+                            class="tag {% if job.status == 'open' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-600{% endif %}">{{
+                            job.status }}</span>
+                    </td>
+                    <td class="px-5 py-3 text-xs text-gray-400">{{ job.created_at.strftime('%b %d, %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

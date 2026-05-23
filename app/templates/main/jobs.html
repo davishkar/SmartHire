@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-6">
+
+        <!-- ── LEFT: Filters ────────────────────────────────────────────────── -->
+        <aside class="w-full lg:w-64 shrink-0">
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700 p-5 sticky top-20">
+                <h2 class="font-bold text-gray-800 dark:text-white mb-4 flex items-center justify-between">
+                    <span><i class="bi bi-sliders me-1"></i>Filters</span>
+                    <a href="{{ url_for('main.jobs') }}" class="text-xs text-gray-400 hover:text-red-500 transition"><i
+                            class="bi bi-x-circle"></i> Clear</a>
+                </h2>
+                <form method="GET" action="{{ url_for('main.jobs') }}" class="space-y-4">
+                    <!-- Keyword -->
+                    <div>
+                        <label
+                            class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">Keyword</label>
+                        <input type="text" name="q" value="{{ search_q }}" placeholder="Title, skill…"
+                            class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+                    </div>
+                    <!-- Location -->
+                    <div>
+                        <label
+                            class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">Location</label>
+                        <input type="text" name="location" value="{{ search_location }}" placeholder="City, Remote…"
+                            class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+                    </div>
+                    <!-- Work Mode -->
+                    <div>
+                        <label
+                            class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">Work
+                            Mode</label>
+                        {% for mode in ['Onsite','Remote','Hybrid'] %}
+                        <label
+                            class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 py-0.5 cursor-pointer">
+                            <input type="radio" name="work_mode" value="{{ mode }}" {% if sel_work_mode==mode
+                                %}checked{% endif %}>
+                            {{ mode }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <!-- Job Type -->
+                    <div>
+                        <label
+                            class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">Job
+                            Type</label>
+                        {% for jt in ['Full-time','Part-time','Remote','Internship','Contract'] %}
+                        <label
+                            class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 py-0.5 cursor-pointer">
+                            <input type="radio" name="job_type" value="{{ jt }}" {% if sel_job_type==jt %}checked{%
+                                endif %}>
+                            {{ jt }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <!-- Experience -->
+                    <div>
+                        <label
+                            class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">Experience</label>
+                        <select name="experience"
+                            class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                            <option value="">Any</option>
+                            {% for exp in exp_choices %}
+                            <option value="{{ exp }}" {% if sel_experience==exp %}selected{% endif %}>{{ exp }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <!-- Category -->
+                    <div>
+                        <label
+                            class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">Category</label>
+                        <select name="category"
+                            class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if sel_category==cat.id %}selected{% endif %}>{{ cat.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit"
+                        class="w-full btn-primary text-white font-bold py-2.5 rounded-xl shadow text-sm">Apply
+                        Filters</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- ── RIGHT: Job Cards ─────────────────────────────────────────────── -->
+        <div class="flex-1">
+            <div class="flex items-center justify-between mb-4">
+                <h1 class="font-bold text-gray-800 dark:text-white">
+                    <span class="text-brand-600 font-extrabold">{{ pagination.total }}</span> job{{ 's' if
+                    pagination.total != 1 else '' }} found
+                </h1>
+                {% if sel_work_mode or sel_job_type or sel_experience or search_q or search_location %}
+                <p class="text-xs text-gray-400 dark:text-gray-500">Filtered results</p>
+                {% endif %}
+            </div>
+
+            {% if jobs %}
+            <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
+                {% for job in jobs %}
+                <a href="{{ url_for('main.job_detail', job_id=job.id) }}"
+                    class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-100 dark:border-gray-700 p-5 card-hover block hover:border-brand-300 dark:hover:border-brand-600">
+                    <div class="flex justify-between items-start mb-3">
+                        <div
+                            class="w-11 h-11 rounded-xl bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-brand-700 dark:text-brand-300 font-bold text-lg">
+                            {% if job.employer.logo_url %}
+                            <img src="{{ job.employer.logo_url }}" class="w-full h-full object-cover rounded-xl" alt="">
+                            {% else %}
+                            {{ job.employer.company_name[0].upper() }}
+                            {% endif %}
+                        </div>
+                        <div class="flex flex-col gap-1 items-end">
+                            <span
+                                class="tag {% if job.job_type == 'Remote' %}bg-green-100 text-green-700{% elif job.job_type == 'Internship' %}bg-purple-100 text-purple-700{% else %}bg-brand-100 text-brand-700{% endif %}">{{
+                                job.job_type }}</span>
+                            {% if job.work_mode != 'Onsite' %}
+                            <span
+                                class="tag {% if job.work_mode == 'Remote' %}bg-emerald-100 text-emerald-700{% else %}bg-indigo-100 text-indigo-700{% endif %}">{{
+                                job.work_mode }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <h3 class="font-bold text-gray-800 dark:text-white text-sm mb-0.5 leading-snug">{{ job.title }}</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1">
+                        {{ job.employer.company_name }}
+                        {% if job.employer.is_verified %}<span class="text-brand-500 text-xs">✔</span>{% endif %}
+                    </p>
+                    <div class="flex flex-wrap gap-4 text-xs text-gray-400 dark:text-gray-500 mb-3">
+                        <span><i class="bi bi-geo-alt-fill me-1"></i>{{ job.location or 'Remote' }}</span>
+                        {% if job.salary %}<span><i class="bi bi-currency-dollar"></i>{{ job.salary }}</span>{% endif %}
+                        {% if job.experience_range %}<span><i class="bi bi-calendar3 me-1"></i>{{ job.experience_range
+                            }}</span>{% endif %}
+                    </div>
+                    {% if job.required_skills %}
+                    <div class="flex gap-1 flex-wrap mb-2">
+                        {% for skill in job.get_skills_list()[:3] %}
+                        <span
+                            class="bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs px-2 py-0.5 rounded-full">{{
+                            skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div
+                        class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-gray-400 dark:text-gray-500">
+                        <span>{{ job.applicant_count }} applied</span>
+                        <span>{{ job.created_at.strftime('%b %d') }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- ── Pagination ─────────────────────────────────────────────── -->
+            {% if pagination.pages > 1 %}
+            <div class="flex items-center justify-center gap-2 mt-4">
+                {% if pagination.has_prev %}
+                <a href="{{ url_for('main.jobs', page=pagination.prev_num, q=search_q, location=search_location, work_mode=sel_work_mode, job_type=sel_job_type, experience=sel_experience, category=sel_category) }}"
+                    class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-300 hover:border-brand-400 transition">←
+                    Prev</a>
+                {% endif %}
+                {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if p %}
+                <a href="{{ url_for('main.jobs', page=p, q=search_q, location=search_location, work_mode=sel_work_mode, job_type=sel_job_type, experience=sel_experience, category=sel_category) }}"
+                    class="px-4 py-2 {% if p == pagination.page %}bg-brand-600 text-white{% else %}bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300{% endif %} border border-gray-200 dark:border-gray-600 rounded-xl text-sm font-bold hover:border-brand-400 transition">{{
+                    p }}</a>
+                {% else %}
+                <span class="px-2 text-gray-400">…</span>
+                {% endif %}
+                {% endfor %}
+                {% if pagination.has_next %}
+                <a href="{{ url_for('main.jobs', page=pagination.next_num, q=search_q, location=search_location, work_mode=sel_work_mode, job_type=sel_job_type, experience=sel_experience, category=sel_category) }}"
+                    class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-300 hover:border-brand-400 transition">Next
+                    →</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center py-20 text-gray-400 dark:text-gray-600">
+                <div class="text-5xl mb-3"><i class="bi bi-search"></i></div>
+                <p class="font-medium">No jobs match your filters.</p>
+                <a href="{{ url_for('main.jobs') }}"
+                    class="mt-2 inline-block text-brand-600 hover:underline text-sm">Clear filters <i
+                        class="bi bi-arrow-right"></i></a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

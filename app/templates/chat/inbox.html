@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Inbox – Messages{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">
+            <i class="bi bi-chat-dots-fill me-2 text-brand-600"></i>Messages
+        </h1>
+        <span
+            class="bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300 text-xs font-bold px-3 py-1.5 rounded-full">
+            {{ convs|length }} conversation{{ 's' if convs|length != 1 else '' }}
+        </span>
+    </div>
+
+    {% if convs %}
+    <div class="space-y-3">
+        {% for conv in convs %}
+        {% set last_msg = last_msgs[conv.id] %}
+        {% set unread = unread_counts[conv.id] %}
+        <a href="{{ url_for('chat.conversation', conv_id=conv.id) }}"
+            class="flex items-center gap-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-4 hover:border-brand-300 transition card-hover {% if unread %}ring-2 ring-brand-400{% endif %}">
+            <div
+                class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-brand-700 dark:text-brand-300 font-extrabold text-lg shrink-0">
+                {% if current_user.role == 'seeker' %}
+                {{ conv.employer.company_name[0].upper() }}
+                {% else %}
+                {{ conv.seeker.full_name[0].upper() }}
+                {% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                    <p class="font-bold text-gray-800 dark:text-white text-sm">
+                        {% if current_user.role == 'seeker' %}
+                        {{ conv.employer.company_name }}
+                        {% else %}
+                        {{ conv.seeker.full_name }}
+                        {% endif %}
+                    </p>
+                    <span class="text-xs text-gray-400 dark:text-gray-500 shrink-0">
+                        {{ conv.last_message_at.strftime('%b %d') if conv.last_message_at else '' }}
+                    </span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                    {% if last_msg %}{{ last_msg.body[:80] }}{% else %}No messages yet{% endif %}
+                </p>
+            </div>
+            {% if unread %}
+            <span
+                class="bg-brand-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0">{{
+                unread }}</span>
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-20 text-gray-400">
+        <i class="bi bi-chat-square-dots text-6xl mb-3 block"></i>
+        <p class="font-medium">No conversations yet.</p>
+        <p class="text-sm mt-1">Start a chat from an applicant's profile.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
